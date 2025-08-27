@@ -9,9 +9,9 @@
 #include <math.h>
 #include <float.h>
 #include <stdlib.h>
-#include <conio.h>
+// #include <conio.h>  // Removed for portability
 #include <assert.h>
-#include <malloc.h>
+#include <stdlib.h>
 
 
 #define MKTBUF 2048   /* Alloc for market info in chunks of this many records */
@@ -358,12 +358,14 @@ int main (
    lookback = atoi ( argv[1] ) ;
    nbins = atoi ( argv[2] ) ;
    version = atoi ( argv[3] ) ;
-   strcpy_s ( filename , argv[4] ) ;
+   strncpy ( filename , argv[4] , sizeof(filename) - 1 ) ;
+   filename[sizeof(filename) - 1] = '\0' ;
 #else
    lookback = 20 ;
    nbins = 20 ;
    version = 0 ;
-   strcpy_s ( filename , "E:\\MarketDataAssorted\\INDEXES\\SP-500.TXT" ) ;
+   strncpy ( filename , "E:\\MarketDataAssorted\\INDEXES\\SP-500.TXT" , sizeof(filename) - 1 ) ;
+   filename[sizeof(filename) - 1] = '\0' ;
 #endif
 
 /*
@@ -401,7 +403,8 @@ int main (
    Read market prices
 */
 
-   if (fopen_s ( &fp, filename , "rt" )) {
+   fp = fopen ( filename , "rt" ) ;
+   if (fp == NULL) {
       printf ( "\n\nCannot open market history file %s", filename ) ;
       exit ( 1 ) ;
       }
@@ -742,18 +745,13 @@ int main (
             cleaned_jump_min, cleaned_jump_max, cleaned_jump_median, cleaned_jump_entropy ) ;
 
 #if 0
-   _getch() ;
+   getchar() ;
    for (i=0 ; i<nind ; i++)
       printf ( "\n%12.5lf %12.5lf", raw_jump[i], cleaned_jump[i] ) ;
-   _getch() ;
+   getchar() ;
 #endif
 
 FINISH:
-   if (_heapchk() != _HEAPOK) {
-      printf ( "\nBad heap!" ) ;
-      exit ( 1 ) ;
-      }
-
    if (fp != NULL)
       fclose ( fp ) ;
    if (date != NULL)
@@ -779,8 +777,8 @@ FINISH:
    if (cleaned_jump != NULL)
       free ( cleaned_jump ) ;
 
-   printf ( "\n\nPress any key..." ) ;
-   _getch () ;  // Wait for user to press a key
+   printf ( "\n\nPress Enter to exit..." ) ;
+   getchar();  // Wait for user to press Enter
 
    exit ( 0 ) ;
 }
